@@ -18,6 +18,12 @@
 
 `optimex` finds the technology transition pathway that minimizes an environmental impact or cost: *which* processes to install, *when*, and *how much* to operate them. Unlike static LCO, it keeps track of when each life cycle exchange occurs, which background system supplies it, and how technologies improve over time.
 
+## Why LCA users need this
+
+LCA tells you the impact of a product system you have defined. Transition questions are different: *which* technologies to deploy, *when*, and at what scale. Life Cycle Optimization answers them by making technology choice and capacity decision variables.
+
+But LCA and LCO are usually static. All flows are collapsed to a single point in time, the background system is fixed, and the years between construction, operation, and end-of-life are ignored. In a decarbonizing economy, this matters: the same technology installed in 2025 or in 2035 has very different life cycle impacts. `optimex` makes both the assessment and the optimization time-explicit.
+
 ## What time-explicit adds
 
 | | Static LCO | `optimex` |
@@ -31,12 +37,19 @@
 
 This reveals strategies that static models miss, such as early clean overcapacity that idles fossil assets, or technology diversification around transient resource bottlenecks. See the [paper](https://doi.org/10.1021/acs.est.6c06868) for the method and a methanol and pig iron case study.
 
+## Built on Brightway
+
+You model the foreground as in a standard LCA, with products, processes, and exchanges, and add temporal information as exchange attributes: when an exchange occurs, whether it scales with installation or operation, and how it changes with vintage. `optimex` does the rest.
+
+- **Reuse your models:** temporalize and optimize product systems you already built for LCA, or reuse temporalized models from [`bw_timex`](https://github.com/brightway-lca/bw_timex) directly
+- **No lock-in:** any Brightway-compatible database, e.g., ecoinvent, premise, or your own
+- **Familiar workflow:** if you know Brightway, you know how to build an `optimex` foreground
+
 ## Features
 
 - **Objectives:** minimize any LCIA category, or discounted cost under impact limits
 - **Constraints:** cumulative and annual impact budgets, resource limits, deployment and capacity limits, existing (brownfield) capacity
 - **Analyses:** parameter sweeps and scenarios, Pareto fronts between cost and impact, Monte Carlo uncertainty propagation
-- **Brightway-native:** reuse existing foreground models, any Brightway database (e.g., ecoinvent, premise), and temporalized models from [`bw_timex`](https://github.com/brightway-lca/bw_timex)
 - **Scales:** Pyomo or [linopy](https://linopy.readthedocs.io) backend; HiGHS, GLPK, Gurobi, and other LP solvers
 
 ## Quick start

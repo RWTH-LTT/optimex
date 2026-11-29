@@ -8,9 +8,17 @@ tags:
 
 # Time-Explicit Life Cycle Optimization
 
-`optimex` finds the technology transition pathway that minimizes an environmental impact or cost: *which* processes to install, *when*, and *how much* to operate them. Unlike static Life Cycle Optimization (LCO), it keeps track of when each life cycle exchange occurs, which background system supplies it, and how technologies improve over time. It builds on [Brightway](https://brightway.dev), so existing LCA models can be reused.
+`optimex` finds the technology transition pathway that minimizes an environmental impact or cost: *which* processes to install, *when*, and *how much* to operate them. Unlike static Life Cycle Optimization (LCO), it keeps track of when each life cycle exchange occurs, which background system supplies it, and how technologies improve over time.
 
 [:lucide-rocket: Get Started](content/quickstart.md){ .md-button .md-button--primary } [:lucide-play: Try in Browser](https://mybinder.org/v2/gh/RWTH-LTT/optimex/main?urlpath=%2Fdoc%2Ftree%2Fnotebooks%2Fbasic_example.ipynb){ .md-button } [:lucide-file-text: Read the Paper](https://doi.org/10.1021/acs.est.6c06868){ .md-button } [:fontawesome-brands-github: GitHub](https://github.com/RWTH-LTT/optimex){ .md-button }
+
+---
+
+## Why LCA Users Need This
+
+LCA tells you the impact of a product system you have defined. Transition questions are different: *which* technologies to deploy, *when*, and at what scale. Life Cycle Optimization answers them by making technology choice and capacity decision variables.
+
+But LCA and LCO are usually static. All flows are collapsed to a single point in time, the background system is fixed, and the years between construction, operation, and end-of-life are ignored. In a decarbonizing economy, this matters: the same technology installed in 2025 or in 2035 has very different life cycle impacts. `optimex` makes both the assessment and the optimization time-explicit. [Why Time Matters](content/theory_why_time_matters.md) explains this in detail.
 
 ---
 
@@ -25,7 +33,21 @@ tags:
 | **Impact assessment** | Static characterization | Static or dynamic (radiative forcing, dynamic GWP) |
 | **Limits** | Totals only | Annual and cumulative limits on impacts, resources, and deployment |
 
-This reveals strategies that static models miss, such as early clean overcapacity that idles fossil assets, or technology diversification around transient resource bottlenecks. [Why Time Matters](content/theory_why_time_matters.md) explains the reasoning, [How It Works](content/theory_how_it_works.md) the formulation, and [Scope and Limits](content/theory_scope_and_limits.md) what is not modeled.
+This reveals strategies that static models miss, such as early clean overcapacity that idles fossil assets, or technology diversification around transient resource bottlenecks. [How It Works](content/theory_how_it_works.md) explains the formulation, and [Scope and Limits](content/theory_scope_and_limits.md) what is not modeled.
+
+---
+
+## Built on Brightway
+
+You model the foreground as in a standard LCA, with products, processes, and exchanges, and add temporal information as exchange attributes: when an exchange occurs, whether it scales with installation or operation, and how it changes with vintage. `optimex` does the rest.
+
+- **Reuse your models:** temporalize and optimize product systems you already built for LCA
+- **No lock-in:** any Brightway-compatible database, e.g., ecoinvent, premise, or your own
+- **Familiar workflow:** if you know Brightway, you know how to build an `optimex` foreground
+
+!!! tip "Already made a time-explicit LCA with bw_timex?"
+
+    Temporalized models from [`bw_timex`](https://docs.brightway.dev/projects/bw-timex/en/latest/) can be used in `optimex` directly.
 
 ---
 
@@ -43,7 +65,7 @@ This reveals strategies that static models miss, such as early clean overcapacit
 
     ---
 
-    Add time-specific [Background Data](content/background_data.md) and temporal information to your [Foreground](content/foreground_modeling.md). Models from [`bw_timex`](https://docs.brightway.dev/projects/bw-timex/en/latest/) can be reused directly.
+    Add time-specific [Background Data](content/background_data.md) and temporal information to your [Foreground](content/foreground_modeling.md).
 
 -   :lucide-flask-conical:{ style="color: #ffa94d; margin-right: 0.25rem;" } **Want a realistic study**
 
