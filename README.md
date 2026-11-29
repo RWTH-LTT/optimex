@@ -16,13 +16,13 @@
 
 **Time-explicit Life Cycle Optimization (LCO) for Brightway.**
 
-`optimex` finds the technology transition pathway that minimizes an environmental impact or cost: *which* processes to install, *when*, and *how much* to operate them. Unlike static LCO, it keeps track of when each life cycle exchange occurs, which background system supplies it, and how technologies improve over time.
+`optimex` finds the technology choices that minimize an environmental impact or cost: *which* processes to install and *how much* to operate them, for a single year or along a transition pathway. Unlike static LCO, it keeps track of when each life cycle exchange occurs, which background system supplies it, and how technologies improve over time.
 
 ## Why LCA users need this
 
-LCA tells you the impact of a product system you have defined. Transition questions are different: *which* technologies to deploy, *when*, and at what scale. Life Cycle Optimization answers them by making technology choice and capacity decision variables.
+LCA tells you the impact of a product system you have defined. Decision questions are different: *which* technologies to choose and at what scale, for one point in time or along a transition. Life Cycle Optimization answers them by making technology choice and capacity decision variables.
 
-But LCA and LCO are usually static. All flows are collapsed to a single point in time, the background system is fixed, and the years between construction, operation, and end-of-life are ignored. In a decarbonizing economy, this matters: the same technology installed in 2025 or in 2035 has very different life cycle impacts. `optimex` makes both the assessment and the optimization time-explicit.
+But LCA and LCO are usually static. All flows are collapsed to a single point in time, the background system is fixed, and the years between construction, operation, and end-of-life are ignored. This matters even for a single decision: a plant built today runs on future electricity and is dismantled in a future economy. Along a transition, it matters more: the same technology installed in 2025 or in 2035 has very different life cycle impacts. `optimex` makes both the assessment and the optimization time-explicit.
 
 ## What time-explicit adds
 
