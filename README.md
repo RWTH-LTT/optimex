@@ -5,98 +5,107 @@
   </picture>
 </h1>
 
+[![paper](https://img.shields.io/badge/ES%26T-10.1021%2Facs.est.6c06868-blue)](https://doi.org/10.1021/acs.est.6c06868)
 [![Read the Docs](https://img.shields.io/readthedocs/optimex?label=documentation)](https://optimex.readthedocs.io/)
-[![tests](https://img.shields.io/github/actions/workflow/status/RWTH-LTT/optimex/python-test.yml?label=tests)](https://github.com/RWTH-LTT/optimex/actions/workflows/python-test.yml)
-[![codecov](https://codecov.io/gh/RWTH-LTT/optimex/graph/badge.svg)](https://codecov.io/gh/RWTH-LTT/optimex)
 [![PyPI - Version](https://img.shields.io/pypi/v/optimex?color=%2300549f)](https://pypi.org/project/optimex/)
 [![Conda Version](https://img.shields.io/conda/v/diepers/optimex?label=conda)](https://anaconda.org/diepers/optimex)
-[![Conda - License](https://img.shields.io/conda/l/diepers/optimex)](https://github.com/RWTH-LTT/optimex/blob/main/LICENSE)
-[![paper](https://img.shields.io/badge/ES%26T-10.1021%2Facs.est.6c06868-blue)](https://doi.org/10.1021/acs.est.6c06868)
+[![tests](https://img.shields.io/github/actions/workflow/status/RWTH-LTT/optimex/python-test.yml?label=tests)](https://github.com/RWTH-LTT/optimex/actions/workflows/python-test.yml)
+[![codecov](https://codecov.io/gh/RWTH-LTT/optimex/graph/badge.svg)](https://codecov.io/gh/RWTH-LTT/optimex)
+[![License](https://img.shields.io/conda/l/diepers/optimex)](https://github.com/RWTH-LTT/optimex/blob/main/LICENSE)
 [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/RWTH-LTT/optimex/main?urlpath=%2Fdoc%2Ftree%2Fnotebooks%2Fbasic_example.ipynb)
 
-## What is optimex?
+**Time-explicit Life Cycle Optimization (LCO) for Brightway.**
 
-`optimex` is an open-source Python package for **time-explicit Life Cycle Optimization (LCO)** — a framework that finds optimal technology transition pathways while fully accounting for *when* emissions occur and *how* the product systems and technologies evolve over time. You choose what to minimize, an environmental impact or economic costs, and constrain the rest.
+`optimex` finds the technology transition pathway that minimizes an environmental impact or cost: *which* processes to install, *when*, and *how much* to operate them. Unlike static LCO, it keeps track of when each life cycle exchange occurs, which background system supplies it, and how technologies improve over time.
 
-If you already do Life Cycle Assessment (LCA) with [Brightway](https://brightway.dev), `optimex` lets you take your existing product system models, temporalize them, and turn them into fully-fledged optimization problems — without having to rebuild anything from scratch.
+## What time-explicit adds
 
-## Why LCA users need this
+| | Static LCO | `optimex` |
+|---|---|---|
+| **Life cycle stages** | All exchanges at one point in time | Construction, operation, and end-of-life spread over their actual years |
+| **Background system** | One database | Background inputs come from the database of the year they occur (interpolated) |
+| **Foreground technologies** | Fixed performance | Vintage-specific performance, locked in at installation |
+| **Operation** | Capacity always runs at full load | Installation and operation are separate decisions; cleaner vintages are dispatched first |
+| **Impact assessment** | Static characterization | Static or dynamic (radiative forcing, dynamic GWP) |
+| **Limits** | Totals only | Annual and cumulative limits on impacts, resources, and deployment |
 
-Standard LCA tells you the environmental impact of a predefined product system. But what if you want to choose *between* competing technologies, or find the best deployment schedule for a set of processes over a 25-year horizon? That's the domain of **Life Cycle Optimization**. LCO extends LCA by treating technology selection and capacity planning as decision variables, and minimizes an objective subject to system constraints.
+This reveals strategies that static models miss, such as early clean overcapacity that idles fossil assets, or technology diversification around transient resource bottlenecks. See the [paper](https://doi.org/10.1021/acs.est.6c06868) for the method and a methanol and pig iron case study.
 
-However, both LCA and LCO are traditionally *static*: all flows are collapsed to a single point in time, background supply chains are fixed, and the timing of real-world activities — construction, multi-year operation, end-of-life — is ignored. This matters enormously in a rapidly decarbonizing world where the same technology installed in 2025 versus 2035 carries very different lifecycle impacts.
+## Features
 
-`optimex` solves this by making both the assessment and the optimization **time-explicit**.
+- **Objectives:** minimize any LCIA category, or discounted cost under impact limits
+- **Constraints:** cumulative and annual impact budgets, resource limits, deployment and capacity limits, existing (brownfield) capacity
+- **Analyses:** parameter sweeps and scenarios, Pareto fronts between cost and impact, Monte Carlo uncertainty propagation
+- **Brightway-native:** reuse existing foreground models, any Brightway database (e.g., ecoinvent, premise), and temporalized models from [`bw_timex`](https://github.com/brightway-lca/bw_timex)
+- **Scales:** Pyomo or [linopy](https://linopy.readthedocs.io) backend; HiGHS, GLPK, Gurobi, and other LP solvers
 
-## Why go time-explicit?
+## Quick start
 
-Making your optimization time-explicit unlocks insights that static approaches simply cannot provide:
+Try it without installing: [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/RWTH-LTT/optimex/main?urlpath=%2Fdoc%2Ftree%2Fnotebooks%2Fbasic_example.ipynb)
 
-- **Temporal distribution of flows** — Construction, operation, and end-of-life happen at different points in time. An electric vehicle built today will consume electricity over the next, say, 15 years; the underlying electricity mix might change a lot over this time period, affecting environmental impacts.
-- **Temporal evolution of technologies** — A process installed in 2030 will be more efficient than one installed today. `optimex` locks in technology parameters at the time of installation (the *vintage*), so improving technologies are correctly credited when they are actually deployed.
-- **Time-varying background systems** — Upstream supply chains decarbonize. `optimex` links foreground demands to time-specific background databases (e.g., generated with [premise](https://premise.readthedocs.io)), so that future electricity, hydrogen, or steel inputs are assessed against future grid mixes rather than today's.
-- **Flexible process operation** - Because `optimex` can differentiate process installation from operation, it can also scale their operation independent of installation. Together with the vintage-tracking abilities, this enables vintage-specific dispatch preferring more efficient vintages.
-- **Dynamic impact assessment** — Characterization factors can vary over time. For climate change, `optimex` directly integrates dynamic LCIA methods from [dynamic_characterization](https://dynamic-characterization.readthedocs.io), enabling cumulative radiative forcing or dynamic GWP as metrics, both for the objective and for climate budgets.
-- **Novel transition strategies** — Time-explicit LCO reveals strategies invisible to static models: strategic overcapacity that accepts stranded fossil assets to accelerate clean deployment, preferential dispatch of cleaner vintages, and technology diversification to navigate transient resource bottlenecks.
-
-## Use Cases
-
-`optimex` is broadly applicable across sectors where temporal dynamics are decisive for sustainability:
-
-- **Evolving supply chains** — Systems depending on electricity, steel, or hydrogen undergoing rapid decarbonization
-- **Early-stage technologies** — Processes with significant vintage-dependent performance improvements (e.g., electrolyzers, DAC)
-- **Circular economy planning** — Temporal mismatches between primary demand and secondary supply from long material residence times
-- **Time-resolved carbon accounting** — Biogenic feedstocks, temporary carbon storage, or CO2 removal with varying temporal profiles
-- **Multi-regional supply chains** — Sourcing across regions with divergent decarbonization trajectories
-
-## Built on Brightway
-
-`optimex` is deeply integrated with the [Brightway](https://brightway.dev) LCA ecosystem. You model your foreground system exactly as you would for a standard LCA — defining products, processes, and exchanges. You then add temporal metadata (relative temporal distributions, vintage-dependent scaling factors, operation-vs-installation flow classifications) as flow-level attributes. The rest is handled by `optimex`.
-
-This means:
-- **No lock-in** — Use any Brightway-compatible inventory database (ecoinvent, custom databases, etc.).
-- **Familiar workflows** — If you know Brightway, you already know how to build foreground systems for `optimex`.
-- **Reuse existing models** — Temporalize and optimize a product system you have already built for standard LCA.
-
-> **Tip:** you can also directly re-use temporalized product system models made with [`bw_timex`](https://github.com/brightway-lca/bw_timex), our time-explicit *assessment* framework.
-
-For optimization, `optimex` uses [Pyomo](https://www.pyomo.org), a powerful open-source algebraic modeling language for mathematical programming.
-
-## Installation
+Or install with an open-source solver:
 
 ```bash
-pip install optimex
-pip install highspy  # an open-source solver, see the docs for others
+pip install "optimex[highs]"
 ```
 
-More complete installation instructions, including solvers, are available [here](https://optimex.readthedocs.io/en/latest/content/installation/).
+With foreground and time-specific background databases in a Brightway project, a study looks like this:
+
+```python
+from optimex import lca_processor, converter, optimizer, postprocessing
+
+config = lca_processor.LCAConfig(demand=..., temporal=..., characterization_methods=...)
+lca_data = lca_processor.LCADataProcessor(config)    # time-explicit inventories
+
+manager = converter.ModelInputManager()
+inputs = manager.parse_from_lca_processor(lca_data)
+inputs = manager.override(cumulative_category_impact_limits={"water_use": 1e9})
+
+model = optimizer.create_model(inputs, name="study", objective_category="climate_change")
+solved, objective, results = optimizer.solve_model(model, solver_name="highs")
+
+postprocessing.PostProcessor(solved).plot_installation()
+```
+
+The [Quick Start](https://optimex.readthedocs.io/en/latest/content/quickstart/) fills in the `...`; the [Basic Example](https://optimex.readthedocs.io/en/latest/content/examples/basic_example/) runs from scratch, without ecoinvent.
 
 ## Documentation
 
-Full documentation, tutorials, and examples are available at **[optimex.readthedocs.io](https://optimex.readthedocs.io/)**.
+**[optimex.readthedocs.io](https://optimex.readthedocs.io/)**
 
-- [Getting Started](https://optimex.readthedocs.io/en/latest/content/quickstart/)
-- [User Guide](https://optimex.readthedocs.io/en/latest/content/workflow/)
-- [Examples](https://optimex.readthedocs.io/en/latest/content/examples/)
-- [API Reference](https://optimex.readthedocs.io/en/latest/api/)
+| Section | Contents |
+|---|---|
+| [Installation](https://optimex.readthedocs.io/en/latest/content/installation/) | pip, conda, uv, solvers, Apple Silicon |
+| [User Guide](https://optimex.readthedocs.io/en/latest/content/workflow/) | Background data, foreground modeling, constraints, results |
+| [Examples](https://optimex.readthedocs.io/en/latest/content/examples/) | Basic, cost, uncertainty, and the methanol and pig iron case study |
+| [Theory](https://optimex.readthedocs.io/en/latest/content/theory_how_it_works/) | Formulation, and [scope and limits](https://optimex.readthedocs.io/en/latest/content/theory_scope_and_limits/) |
+| [API Reference](https://optimex.readthedocs.io/en/latest/api/) | All modules |
 
-`optimex` builds on [Pyomo](https://github.com/Pyomo/pyomo) and [Brightway](https://docs.brightway.dev/en/latest). For time-explicit LCA without optimization, see [`bw_timex`](https://docs.brightway.dev/projects/bw-timex/en/latest/).
+For time-explicit LCA *without* optimization, use [`bw_timex`](https://docs.brightway.dev/projects/bw-timex/en/latest/).
 
 ## Citation
 
-If you use `optimex` in your research, please consider citing our paper:
+If you use `optimex`, please cite:
 
-> Diepers, T., Tautorus, J., Hartmann, J. M., & von der Assen, N. (2026). *A Framework for Time-Explicit Life Cycle Optimization*. Environmental Science & Technology. https://doi.org/10.1021/acs.est.6c06868
+> Diepers, T., Tautorus, J., Hartmann, J. M., & von der Assen, N. (2026). A Framework for Time-Explicit Life Cycle Optimization. *Environmental Science & Technology*. https://doi.org/10.1021/acs.est.6c06868
 
-## Support
+<details>
+<summary>BibTeX</summary>
 
-- Timo Diepers ([timo.diepers@ltt.rwth-aachen.de](mailto:timo.diepers@ltt.rwth-aachen.de))
-- Jan Tautorus ([jan.tautorus@rwth-aachen.de](mailto:jan.tautorus@rwth-aachen.de))
+```bibtex
+@article{diepers2026optimex,
+  title   = {A Framework for Time-Explicit Life Cycle Optimization},
+  author  = {Diepers, Timo and Tautorus, Jan and Hartmann, Jan Marcus and von der Assen, Niklas},
+  journal = {Environmental Science \& Technology},
+  year    = {2026},
+  doi     = {10.1021/acs.est.6c06868}
+}
+```
 
-## Contributing
+</details>
 
-[Open an Issue](https://github.com/RWTH-LTT/optimex/issues) or [Send a Pull Request](https://github.com/RWTH-LTT/optimex/pulls) — contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full contributor setup and workflow.
+## Contact and contributing
 
-## License
+Questions: [Timo Diepers](mailto:timo.diepers@ltt.rwth-aachen.de) and [Jan Tautorus](mailto:jan.tautorus@rwth-aachen.de). Bugs and ideas: [open an issue](https://github.com/RWTH-LTT/optimex/issues). Contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-[BSD 3-Clause License](https://github.com/RWTH-LTT/optimex/blob/main/LICENSE)
+Developed at the [Institute of Technical Thermodynamics, RWTH Aachen University](https://www.ltt.rwth-aachen.de). Released under the [BSD 3-Clause License](LICENSE).
