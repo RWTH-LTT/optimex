@@ -16,52 +16,49 @@
 
 **Time-explicit Life Cycle Optimization for Brightway.**
 
-`optimex` finds the technology choices that minimize an environmental impact or cost: *which* processes to install and *how much* to operate them, for a single year or along a transition pathway. It accounts for *when* life cycle flows occur and *how* technologies and supply chains change over time.
+`optimex` optimizes technology choices for minimal environmental impact or cost: *which* processes to install and *how much* to operate them, in a single year or along a transition pathway. Unlike static Life Cycle Optimization (LCO), it resolves *when* life cycle exchanges occur and *how* foreground and background systems change over time.
 
 [Documentation](https://optimex.readthedocs.io/) · [Try in your browser](https://mybinder.org/v2/gh/RWTH-LTT/optimex/main?urlpath=%2Fdoc%2Ftree%2Fnotebooks%2Fbasic_example.ipynb) · [Paper](https://doi.org/10.1021/acs.est.6c06868)
 
 ## Why LCA users need this
 
-LCA tells you the impact of a product system you have defined. Decision questions are different: *which* technologies to choose and at what scale. Life Cycle Optimization (LCO) answers them by making technology choice and capacity decision variables.
+LCA quantifies the impacts of a defined product system. Decisions require choosing between systems: which technologies, at what capacity. LCO makes these choices decision variables.
 
-But LCA and LCO are usually static. All flows are collapsed to one point in time, the background system is fixed, and the years between construction, operation, and end-of-life are ignored. This matters even for a single decision: a plant built today runs on future electricity and is dismantled in a future economy. Along a transition, it matters more: the same technology installed in 2025 or in 2035 has very different life cycle impacts.
-
-`optimex` makes both the assessment and the optimization time-explicit.
+Conventional LCA and LCO are static: all exchanges are aggregated at one point in time and linked to one background database. Yet a plant built today runs on future electricity and is decommissioned in a future economy. Along a transition, the same technology installed in 2025 or in 2035 has different life cycle impacts. `optimex` makes both the inventory and the optimization time-explicit.
 
 ## What time-explicit means
 
-- **When flows occur.** Construction, operation, and end-of-life are spread over their actual years instead of collapsed to one point.
-- **How technologies and supply chains evolve.** Foreground performance is fixed by the installation year (vintage), and background inputs come from time-specific databases, e.g., generated with [premise](https://premise.readthedocs.io). Electricity used in 2040 is assessed with the 2040 grid.
-- **How plants are operated.** Installation and operation are separate decisions, so cleaner vintages can be dispatched first.
-- **How impacts accumulate.** Dynamic characterization, such as radiative forcing or dynamic GWP, can serve as the objective or as a climate budget.
+- **Temporal distribution:** construction, operation, and end-of-life exchanges occur in their actual years instead of at one point in time.
+- **Prospective systems:** foreground performance depends on the installation year (vintage). Background exchanges link to prospective databases for the year they occur, e.g., from [premise](https://premise.readthedocs.io).
+- **Capacity and operation:** installation and operation are separate decision variables, so cleaner vintages are dispatched first and capacity can idle.
+- **Dynamic LCIA:** emissions are characterized when they occur, e.g., with radiative forcing or dynamic GWP, as objective or climate budget.
 
-Together, these reveal what static models cannot: whether a pathway keeps annual and cumulative budgets, and strategies such as early clean overcapacity that idles fossil assets, or technology diversification around transient resource bottlenecks. The [paper](https://doi.org/10.1021/acs.est.6c06868) shows this in a methanol and pig iron case study.
+This reveals strategies static models miss, such as early clean overcapacity that idles fossil assets, or technology diversification around transient resource bottlenecks. See the [paper](https://doi.org/10.1021/acs.est.6c06868) for a methanol and pig iron case study.
 
-## Beyond a single optimum
+## What you can do
 
-A study rarely ends with one optimal solution. `optimex` supports the questions that follow:
+- **Minimize impacts:** any LCIA category, under annual or cumulative limits on impacts, resources, and deployment.
+- **Minimize costs:** discounted costs under impact limits, and the Pareto front between cost and impact.
+- **Sweeps and scenarios:** solve variants of limits, prices, or scenario assumptions in one call and compare them in one table.
+- **Uncertainty:** propagate inventory and price uncertainty by Monte Carlo: how often is a technology optimal, how likely is a limit met?
 
-- **What does it cost?** Minimize discounted costs with impact limits as constraints, and trace the trade-off between cost and impact.
-- **What if assumptions change?** Solve sweeps over limits, prices, or scenarios together and compare them in one table.
-- **How robust is the result?** Propagate the uncertainty of LCA data and prices by Monte Carlo: how often is a technology optimal, and how likely is a budget kept?
-
-The time-explicit inventories are computed once, so these variants are fast to solve.
-
-## Built on Brightway
-
-You model the foreground as in a standard LCA and add temporal information to the exchanges: when they occur, whether they scale with installation or operation, and how they change with vintage. `optimex` does the rest.
-
-- **Reuse your models:** optimize product systems you already built for LCA, or temporalized models from [`bw_timex`](https://github.com/brightway-lca/bw_timex)
-- **No lock-in:** any Brightway-compatible database, e.g., ecoinvent, premise, or your own
-- **Open stack:** [Pyomo](https://www.pyomo.org) or [linopy](https://linopy.readthedocs.io) with open-source or commercial LP solvers
+Inventories are computed once; variants only re-solve the optimization.
 
 ## Where timing matters
 
-- **Decarbonizing supply chains:** electricity, hydrogen, or steel inputs that change over the system's lifetime
-- **Emerging technologies:** strong learning between vintages, e.g., electrolyzers or direct air capture
-- **Circular economy:** long material residence times that delay secondary supply
-- **Carbon removal and biogenic carbon:** temporary storage and uptake with distinct temporal profiles
-- **Multi-regional sourcing:** regions with different decarbonization trajectories
+- **Decarbonizing supply chains:** electricity, hydrogen, or steel inputs change over the system's lifetime
+- **Emerging technologies:** performance improves strongly between vintages, e.g., electrolyzers or direct air capture
+- **Circular economy:** long material residence times delay secondary supply
+- **Carbon removal and biogenic carbon:** the timing of uptake and release determines the climate effect
+- **Multi-regional sourcing:** regions decarbonize at different rates
+
+## Built on Brightway
+
+Model the foreground as in a standard LCA and add temporal information to its exchanges.
+
+- **Reuse your models:** existing Brightway product systems, and temporalized models from [`bw_timex`](https://github.com/brightway-lca/bw_timex)
+- **Any database:** ecoinvent, premise, or your own
+- **Open stack:** [Pyomo](https://www.pyomo.org) or [linopy](https://linopy.readthedocs.io), with open-source or commercial LP solvers
 
 ## Get started
 
