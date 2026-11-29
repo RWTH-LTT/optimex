@@ -137,7 +137,7 @@ name = "Open this Repo on GitHub"
 
 [[project.extra.social]]
 icon = "lucide/rocket"
-link = "https://mybinder.org/v2/gh/RWTH-LTT/optimex/main?urlpath=%2Fdoc%2Ftree%2Fnotebooks%2Fbasic_optimex_example.ipynb"
+link = "https://mybinder.org/v2/gh/RWTH-LTT/optimex/main?urlpath=%2Fdoc%2Ftree%2Fnotebooks%2Fbasic_example.ipynb"
 name = "Launch interactive Demo on Binder"
 
 [project.markdown_extensions.abbr]
